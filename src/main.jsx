@@ -328,7 +328,14 @@ function App() {
         if (data.type === 'state') { setGame(data.game); gameRef.current = data.game; setPrivateTrack(data.privateTrack); }
         if (data.type === 'error') { tell(data.text); setScreen('home'); peer.destroy(); }
       });
-      conn.on('error', () => { tell('Salon introuvable. Vérifie le code et réessaie.'); setScreen('home'); peer.destroy(); });
+      conn.on('error', (error) => {
+        const message = error.type === 'peer-unavailable'
+          ? 'Salon introuvable. Vérifie le code et laisse le salon ouvert sur le PC.'
+          : error.type === 'webrtc'
+            ? 'Connexion directe impossible (WebRTC). Le réseau du téléphone bloque probablement la connexion; un relais TURN est nécessaire.'
+            : `Échec de connexion PeerJS (${error.type || 'inconnue'}). Vérifie le réseau et réessaie.`;
+        tell(message); setScreen('home'); peer.destroy();
+      });
     });
   };
 
